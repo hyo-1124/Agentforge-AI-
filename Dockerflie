@@ -1,0 +1,21 @@
+#指定父镜像
+FROM python:3.12-slim
+
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+#安装系统对应的工具包
+RUN apt-get update && apt-get install -y --no-install-recommeds build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY backend/app ./app
+
+# 容器内用绝对路径，避免 config.py 的 BASE_DIR 相对路径在镜像内解析异常
+ENV DATABASE_URL=sqlite:////data/agentforge.db \
+    CHROMA_DIR=/data/chroma \
+    UPLOAD_DIR=/data/uploads
+
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: agentforge
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend }
+    spec:
+      nodeSelector:
+        agentforge-data: "true"
+      initContainers:
+      - name: init-db
+        image: hy1124/agentforge-backend:2026.11.29.1
+        imagePullPolicy: IfNotPresent
+        command: ["sh", "-c", "alembic upgrade head && python -m app.db.bootstrap"]
+        envFrom:
+        - configMapRef: { name: agentforge-config }
+        - secretRef: { name: agentforge-secret }
+        volumeMounts:
+        - name: data
+          mountPath: /app/data
+      containers:
+      - name: backend
+        image: hy1124/agentforge-backend:2026.11.29.1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        envFrom:
+        - configMapRef: { name: agentforge-config }
+        - secretRef: { name: agentforge-secret }
+        volumeMounts:
+        - name: data
+          mountPath: /app/data
+        readinessProbe:
+          httpGet: { path: /health, port: 8000 }
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: { path: /health, port: 8000 }
+          initialDelaySeconds: 30
+          periodSeconds: 20
+      volumes:
+      - name: data
+        persistentVolumeClaim: { claimName: agentforge-data }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: agentforge
+spec:
+  selector: { app: backend }
+  ports:
+  - { name: http, port: 8000, targetPort: 8000 }

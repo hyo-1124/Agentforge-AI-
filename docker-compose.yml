@@ -1,0 +1,50 @@
+name: agentforge
+
+services:
+  init:
+    build:
+      context: ./backend
+    image: agentforge-backend:local
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/agentforge.db
+      CHROMA_DIR: /app/data/chroma
+      UPLOAD_DIR: /app/data/uploads
+    volumes:
+      - ${DATA_DIR:-./data}:/app/data
+      - ${BACKUP_DIR:-./backups}:/app/backups
+    command: ["sh", "-c", "alembic upgrade head && python -m app.db.bootstrap"]
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backend
+    image: agentforge-backend:local
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/agentforge.db
+      CHROMA_DIR: /app/data/chroma
+      UPLOAD_DIR: /app/data/uploads
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+    volumes:
+      - ${DATA_DIR:-./data}:/app/data
+      - ${BACKUP_DIR:-./backups}:/app/backups
+    expose:
+      - "8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

@@ -1,0 +1,16 @@
+﻿{
+  "name": "agentforge-wechat-bridge",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Personal WeChat bridge for AgentForge",
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0",
+    "wechaty": "^1.20.2",
+    "wechaty-puppet-wechat4u": "^1.14.14"
+  }
+}

@@ -1,0 +1,27 @@
+﻿name: agentforge
+services:
+  backend:
+    environment:
+      WECHAT_BRIDGE_CONTROL_URL: ${WECHAT_BRIDGE_CONTROL_URL:-http://wechat-bridge:8787}
+      WECHAT_BRIDGE_CONTROL_TOKEN: ${WECHAT_BRIDGE_CONTROL_TOKEN:-}
+
+  wechat-bridge:
+    build:
+      context: ./deploy/wechat-bridge
+    env_file:
+      - .env
+    environment:
+      AGENTFORGE_BASE_URL: ${AGENTFORGE_BASE_URL:-http://backend:8000/api/v1}
+      WECHAT_ACCOUNT_ID: ${WECHAT_ACCOUNT_ID:-default}
+      WECHAT_MEMORY_FILE: /data/wechat.memory.json
+      WECHAT_BRIDGE_CONTROL_HOST: 0.0.0.0
+      WECHAT_BRIDGE_CONTROL_PORT: 8787
+      WECHAT_BRIDGE_CONTROL_TOKEN: ${WECHAT_BRIDGE_CONTROL_TOKEN:-}
+    volumes:
+      - ${WECHAT_BRIDGE_DATA_DIR:-./data/wechat-bridge}:/data
+    expose:
+      - "8787"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

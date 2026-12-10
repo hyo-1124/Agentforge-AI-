@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentforge-config
+  namespace: agentforge
+data:
+  APP_ENV: "prod"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "120"
+  DATABASE_URL: "sqlite:////app/data/agentforge.db"
+  CHROMA_DIR: "/app/data/chroma"
+  UPLOAD_DIR: "/app/data/uploads"
+  MAX_UPLOAD_MB: "20"
+  SMTP_HOST: "smtp.example.com"
+  SMTP_PORT: "465"
+  SMTP_USER: "no-reply@example.com"
+  SMTP_FROM: "no-reply@example.com"
+  CAPTCHA_EXPIRE_SECONDS: "120"
+  INVITE_CODE_TTL_HOURS: "72"
+  RATE_LIMIT_ENABLED: "true"
+  CORS_ORIGINS: "https://hxy.kubehan.cn"

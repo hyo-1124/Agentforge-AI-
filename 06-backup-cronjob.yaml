@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: agentforge-backup
+  namespace: agentforge
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          nodeSelector:
+            agentforge-data: "true"
+          containers:
+          - name: backup
+            image: python:3.12-slim
+            command: ["python", "/scripts/data_backup.py", "backup",
+                      "--data-dir", "/app/data", "--output", "/app/backups"]
+            volumeMounts:
+            - name: data
+              mountPath: /app/data
+            - name: backups
+              mountPath: /app/backups
+            - name: script
+              mountPath: /scripts
+          volumes:
+          - name: data
+            persistentVolumeClaim: { claimName: agentforge-data }
+          - name: backups
+            persistentVolumeClaim: { claimName: agentforge-backups }
+          - name: script
+            configMap: { name: backup-script }
