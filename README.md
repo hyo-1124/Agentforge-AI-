@@ -24,4 +24,3 @@ All QR scanning, login status, reconnect and account binding are completed in th
 - Personal Web WeChat may be unavailable for some accounts.
 - The bridge exposes its control endpoint only on the internal Docker network.
 - Group replies are disabled by default. Enable with `WECHAT_REPLY_GROUPS=true`.
-- This bridge is independent and does not use OpenClaw.
